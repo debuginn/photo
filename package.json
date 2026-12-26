@@ -1,7 +1,7 @@
 {
   "private": "true",
   "scripts": {
-    "build": "hugo --gc --minify",
+    "build": "hugo --gc --minify && scripts/write-build-version.sh public",
     "dev": "hugo server"
   }
 }

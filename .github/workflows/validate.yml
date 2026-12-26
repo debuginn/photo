@@ -1,0 +1,35 @@
+name: Validate gallery build
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+      - uses: peaceiris/actions-hugo@v2
+        with:
+          hugo-version: "0.161.1"
+          extended: true
+      - run: hugo --minify --gc
+      - run: scripts/write-build-version.sh public
+      - name: Verify version and RSS
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess, xml.etree.ElementTree as ET
+          from pathlib import Path
+          v = json.loads(Path('public/build-version.json').read_text())
+          sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert v['commit'] == sha and re.fullmatch(r'[0-9]{8}[a-f0-9]{7,}',v['version']) and sha.startswith(v['version'][8:])
+          root = ET.parse('public/index.xml').getroot()
+          assert root.findtext('channel/language') == 'en'
+          items = root.findall('channel/item')
+          assert items and all(i.findtext('guid') and i.find('media:content', {'media':'http://search.yahoo.com/mrss/'}).attrib['url'] for i in items)
+          assert all(Path('public', y, 'index.html').is_file() for y in ['2022','2023','2024','2025'])
+          PY
