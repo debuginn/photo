@@ -1,0 +1,13 @@
+<footer>
+  {{ partialCached "social-icons.html" . }}
+  <section>
+    {{ $copyright := replaceRE `2017-[0-9]{4}` (printf `2017-<span id="copyright-year">%s</span>` (now.Format "2006")) .Site.Copyright }}
+    {{ $copyright | safeHTML }}
+    {{ range .Site.Menus.footer }}
+      <a {{ with .Params.rel -}}rel="{{ . }}"{{ end -}} href="{{ .URL }}">
+        {{ .Name }}
+      </a>
+    {{ end }}
+  </section>
+</footer>
+<script>document.getElementById("copyright-year").textContent = new Date().getFullYear();</script>
