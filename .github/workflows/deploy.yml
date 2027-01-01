@@ -39,7 +39,8 @@ jobs:
             - name: Setup Hugo
               uses: peaceiris/actions-hugo@v2
               with:
-                  hugo-version: "latest"
+                  # Gallery still depends on Hugo APIs removed in newer releases.
+                  hugo-version: "0.154.2"
                   extended: true
 
             - name: Build
